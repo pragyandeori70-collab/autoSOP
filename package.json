@@ -1,0 +1,25 @@
+{
+  "name": "sop-workflow-converter",
+  "version": "2.0.0",
+  "description": "Automatic SOP-to-Workflow Converter - CSMC502 Software Engineering Lab, Tezpur University",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently \"npm run backend\" \"npm run frontend\"",
+    "backend": "python backend/run.py",
+    "frontend": "npm --prefix frontend run dev",
+    "seed": "python backend/seed.py",
+    "build:frontend": "npm --prefix frontend run build",
+    "start:legacy": "python server/server.py 8080"
+  },
+  "keywords": [
+    "sop",
+    "workflow",
+    "flowchart",
+    "react-flow",
+    "flask",
+    "tezpur-university",
+    "software-engineering"
+  ],
+  "author": "Abhijit Sinha, Meenakshi Bordoloi, Pragyan Deori",
+  "license": "ISC"
+}

@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Automatic SOP-to-Workflow Converter | Tezpur University CSE</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Top App Header -->
+  <header class="app-header">
+    <div class="brand-section">
+      <div class="tu-logo-badge">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path>
+          <path d="M6 6h10"></path>
+          <path d="M6 10h10"></path>
+        </svg>
+        TEZPUR UNIVERSITY
+      </div>
+      <div class="app-title-wrap">
+        <h1>Automatic SOP-to-Workflow Converter</h1>
+        <div class="sub-info">CSMC502 – Software Engineering Lab &bull; Dept. of Computer Science &amp; Engineering</div>
+      </div>
+    </div>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="header-nav">
+      <button class="nav-tab-btn active" data-tab="studio">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+        Workflow Studio
+      </button>
+      <button class="nav-tab-btn" data-tab="worked-example">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Worked Example (Sec 12)
+      </button>
+      <button class="nav-tab-btn" data-tab="srs-explorer">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        SRS Requirements (FR-01..17)
+      </button>
+      <button class="nav-tab-btn" data-tab="arch-explorer">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+        Architecture &amp; DFD
+      </button>
+      <button class="nav-tab-btn" data-tab="admin-view">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Admin &amp; Audit Log
+      </button>
+    </nav>
+
+    <!-- Header Actions (Health Score, Session, User Profile, Theme) -->
+    <div class="header-actions">
+      <!-- Workflow Verification Health Score -->
+      <div id="verification-health-meter" class="health-meter-pill" title="Formal Verification Soundness Score based on Rules V-01 to V-11">
+        <span class="health-dot" id="health-dot"></span>
+        <span id="health-score-val">82% Sound</span>
+      </div>
+
+      <!-- Inactive Session Timer (FR-01.5) -->
+      <div id="btn-session-timer" class="session-timer-pill" title="FR-01.5: 30-minute inactive session timeout (click to refresh)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span id="session-countdown">30:00</span>
+      </div>
+
+      <!-- User Profile & RBAC Dropdown Widget (FR-01, Section 11.2) -->
+      <div class="user-profile-widget" style="position: relative;">
+        <button id="btn-user-profile" class="user-profile-btn" title="View profile and access control details">
+          <span id="user-avatar-initials" class="user-avatar-badge">AS</span>
+          <span id="user-display-name" class="user-display-name">Abhijit Sinha</span>
+          <span id="header-role-badge" class="role-badge role-reviewer">Reviewer</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+
+        <!-- Hidden Native Select for programmatic/test synchronization -->
+        <select id="select-user-role" style="display: none;">
+          <option value="u_rev" selected>Reviewer / Approver</option>
+          <option value="u_user1">General User (Meenakshi)</option>
+          <option value="u_user2">General User (Pragyan)</option>
+          <option value="u_admin">Administrator (Prof. Dhruba)</option>
+        </select>
+
+        <!-- User Profile Dropdown Menu -->
+        <div id="user-profile-dropdown" class="user-profile-menu" style="display: none;">
+          <div class="user-menu-header">
+            <div id="menu-user-name" style="font-weight: 700; font-size: 13px;">Abhijit Sinha (CSM25051)</div>
+            <div id="menu-user-email" style="font-size: 11px; color: var(--text-muted); margin-top: 1px;">abhijit@tezu.ernet.in</div>
+            <div style="margin-top: 6px;">
+              <span id="menu-user-role-badge" class="role-badge role-reviewer">Reviewer / Approver</span>
+            </div>
+          </div>
+          <div class="user-menu-body">
+            <div style="font-size: 10.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">
+              Switch Evaluator Persona (FR-01):
+            </div>
+            <div class="quick-role-grid">
+              <button class="role-switch-chip" data-switch-user="u_rev">
+                <strong>Reviewer / Approver</strong>
+                <span>Abhijit Sinha (CSM25051)</span>
+              </button>
+              <button class="role-switch-chip" data-switch-user="u_user1">
+                <strong>General User</strong>
+                <span>Meenakshi Bordoloi (CSM25036)</span>
+              </button>
+              <button class="role-switch-chip" data-switch-user="u_user2">
+                <strong>General User</strong>
+                <span>Pragyan Deori (CSM25037)</span>
+              </button>
+              <button class="role-switch-chip" data-switch-user="u_admin">
+                <strong>Administrator</strong>
+                <span>Prof. Dhruba K. Bhattacharyya</span>
+              </button>
+            </div>
+          </div>
+          <div class="user-menu-footer">
+            <button id="btn-open-login-dialog" class="menu-action-btn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+              Sign In with Password
+            </button>
+            <button id="btn-sign-out" class="menu-action-btn text-danger">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dark Mode Toggle -->
+      <button id="btn-theme-toggle" class="theme-toggle-btn" title="Toggle Dark/Light Mode">
+        <svg id="theme-sun-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Secondary Context Subheader -->
+  <div class="app-subheader">
+    <div class="sop-selector-wrap">
+      <span style="font-weight: 600; color: var(--text-secondary);">Active SOP:</span>
+      <select id="select-active-sop" class="select-sop">
+        <option value="purchase_approval">Purchase Approval SOP (Worked Example Sec 5.7 &amp; 12)</option>
+        <option value="it_equipment">IT Equipment Requisition and Allocation SOP</option>
+        <option value="custom">-- Custom SOP Text / File Upload --</option>
+      </select>
+      <span id="sub-department-tag" style="background: var(--bg-hover); padding: 2px 8px; border-radius: 4px; font-size: 11px; color: var(--brand-primary); font-weight: 600;">Finance &amp; Procurement</span>
+    </div>
+
+    <!-- Quick Action Toolbar -->
+    <div class="quick-actions-bar">
+      <button id="btn-run-pipeline" class="btn-action btn-primary" title="Execute Pipeline (Steps 1 to 8, Figure 2)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Convert SOP to Workflow
+      </button>
+      <button id="btn-quick-validate" class="btn-action" title="Re-run validation checks (V-01 to V-11)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        Validate Rules
+      </button>
+      <button id="btn-approve-workflow" class="btn-action btn-success" title="Approve Workflow (Reviewer Only, FR-13)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        Approve Workflow
+      </button>
+      <button id="btn-export-menu" class="btn-action" title="Export JSON, SVG, or Report (FR-16)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export...
+      </button>
+    </div>
+  </div>
+
+  <!-- TAB 1: Main Studio & Canvas View -->
+  <main id="tab-studio" class="main-content-view">
+    <div class="studio-grid">
+      
+      <!-- LEFT PANEL: SOP Ingestion & Bi-Directional Traceability -->
+      <aside class="left-panel">
+        <div class="panel-header">
+          <span class="panel-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            SOP Input &amp; Traceability
+          </span>
+          <span id="extraction-f1-badge" style="font-size: 11px; background: #ecfdf5; color: #047857; padding: 2px 6px; border-radius: 4px; font-weight: 700;" title="NFR-02 target: F1 >= 0.70">F1: 0.94</span>
+        </div>
+
+        <div class="panel-scroll-content">
+          <!-- Text Input / File Upload Card -->
+          <div class="sop-input-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <h3 style="margin: 0;">SOP Document Text (FR-03, FR-04)</h3>
+              <span id="sop-char-count-pill" style="font-size: 10.5px; color: var(--text-muted); font-weight: 600;">0 words &bull; 0 chars</span>
+            </div>
+            <textarea id="sop-raw-input" class="sop-textarea" placeholder="Paste or edit SOP text here..."></textarea>
+            
+            <div id="file-dropzone" class="upload-dropzone">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-bottom: 4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <div>Drag &amp; drop or click to upload file (.txt, .pdf, .docx)</div>
+              <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">Max 20 MB &bull; Selectable English text (FR-03.6)</div>
+              <input type="file" id="sop-file-input" accept=".txt,.pdf,.docx" style="display: none;">
+            </div>
+          </div>
+
+          <!-- Sentence Segmentation & Traceability List -->
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;">
+                Traceable Statements (FR-09)
+              </span>
+              <span style="font-size: 10.5px; color: var(--text-muted);">Click sentence to spotlight node</span>
+            </div>
+            <div id="sentence-list-container" style="display: flex; flex-direction: column; gap: 8px;">
+              <!-- Dynamic sentence cards inserted by JS -->
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER PANEL: Interactive Canvas -->
+      <section class="canvas-panel" id="canvas-container">
+        <!-- WorkflowCanvas SVG will mount here -->
+      </section>
+
+      <!-- RIGHT PANEL: Inspector, Validation, Ambiguity & Testing -->
+      <aside class="right-panel">
+        <div class="inspector-tabs">
+          <button class="insp-tab-btn active" data-insp="inspector">Node Inspector</button>
+          <button class="insp-tab-btn" data-insp="validation">
+            Validation <span id="val-count-badge" style="background: #f59e0b; color: #fff; border-radius: 10px; padding: 1px 5px; font-size: 10px; margin-left: 2px;">2</span>
+          </button>
+          <button class="insp-tab-btn" data-insp="ambiguity">Ambiguity</button>
+          <button class="insp-tab-btn" data-insp="testing">Testing (TS)</button>
+          <button class="insp-tab-btn" data-insp="versions">Versions</button>
+        </div>
+
+        <div class="inspector-body">
+          <!-- TAB 1: Node Inspector -->
+          <div id="insp-pane-inspector">
+            <div id="node-inspector-empty" style="text-align: center; color: var(--text-muted); padding: 30px 10px; font-size: 12.5px;">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom: 8px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <div>Click any node in the flowchart to view its attributes, responsible role, condition, and source SOP mapping.</div>
+            </div>
+
+            <div id="node-inspector-content" style="display: none; display: flex; flex-direction: column; gap: 12px;">
+              <div class="form-group">
+                <label>Node ID &amp; Type</label>
+                <div style="display: flex; gap: 8px;">
+                  <input type="text" id="insp-node-id" class="form-control" readonly style="width: 40%; font-family: monospace;">
+                  <input type="text" id="insp-node-type" class="form-control" readonly style="width: 60%; font-weight: 600;">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Label / Action Description (FR-12.1)</label>
+                <textarea id="insp-node-label" class="form-control" rows="2"></textarea>
+              </div>
+
+              <div class="form-group" id="insp-role-group">
+                <label>Assigned Responsible Role (FR-12.2)</label>
+                <input type="text" id="insp-node-role" class="form-control" placeholder="e.g. Procurement Officer">
+              </div>
+
+              <div class="form-group" id="insp-cond-group" style="display: none;">
+                <label>Branch Condition Logic (FR-12.5)</label>
+                <input type="text" id="insp-node-condition" class="form-control" placeholder="e.g. amount > 50000">
+              </div>
+
+              <!-- Source Traceability Card -->
+              <div class="issue-card info">
+                <div style="font-weight: 700; font-size: 11px;">SOURCE SOP TRACEABILITY (FR-09)</div>
+                <div id="insp-source-text" style="font-style: italic; font-size: 11.5px;">Linked SOP statement...</div>
+                <div id="insp-source-meta" style="font-size: 10.5px; opacity: 0.85;">Confidence: 95% &bull; Sentence S1</div>
+              </div>
+
+              <div style="display: flex; gap: 8px; margin-top: 6px;">
+                <button id="btn-save-node-edits" class="btn-action btn-primary" style="flex: 1; justify-content: center;">Apply Edits</button>
+                <button id="btn-delete-node" class="btn-action" style="color: #ef4444;" title="Delete Node (FR-12.3)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Add Node Tool -->
+            <div style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 14px;">
+              <span style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
+                Workflow Authoring (FR-12.3)
+              </span>
+              <div style="display: flex; gap: 6px; margin-top: 8px;">
+                <button id="btn-add-activity" class="btn-action" style="flex: 1; font-size: 11px; justify-content: center;">+ Activity</button>
+                <button id="btn-add-decision" class="btn-action" style="flex: 1; font-size: 11px; justify-content: center;">+ Decision</button>
+                <button id="btn-add-end" class="btn-action" style="flex: 1; font-size: 11px; justify-content: center;">+ End</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: Validation Issues (V-01 to V-11) -->
+          <div id="insp-pane-validation" style="display: none; display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 12px; font-weight: 700;">Rules V-01 to V-11 Checker</span>
+              <span id="val-summary-pill" style="font-size: 11px; font-weight: 600; color: var(--warning-text);">2 Warnings</span>
+            </div>
+            <div id="validation-issues-list" style="display: flex; flex-direction: column; gap: 8px;">
+              <!-- Dynamic issue cards inserted by JS -->
+            </div>
+          </div>
+
+          <!-- TAB 3: Ambiguity Resolver (FR-11, UC-02) -->
+          <div id="insp-pane-ambiguity" style="display: none; display: flex; flex-direction: column; gap: 10px;">
+            <div style="font-size: 12px; font-weight: 700;">Ambiguity &amp; Vague Text Resolver (FR-11)</div>
+            <div style="font-size: 11.5px; color: var(--text-muted);">
+              Detects subjective words ('soon', 'appropriate'), missing roles, or unspecified thresholds. Reviewer must resolve before final approval.
+            </div>
+            <div id="ambiguity-items-list" style="display: flex; flex-direction: column; gap: 8px;">
+              <!-- Dynamic ambiguity cards -->
+            </div>
+          </div>
+
+          <!-- TAB 4: Automated Testing Scenarios (FR-14, Sec 12.3) -->
+          <div id="insp-pane-testing" style="display: none; display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 12px; font-weight: 700;">Decision Path Test Suite</span>
+              <span id="test-coverage-badge" style="background: #10b981; color: #fff; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 4px;">100% COVERAGE</span>
+            </div>
+            <div style="font-size: 11.5px; color: var(--text-muted);">
+              Auto-generated test scenarios exercising all decision paths and boundary values (e.g. Rs. 50,000 threshold). Click "Run / Play Path" to animate canvas!
+            </div>
+            <div id="test-scenarios-list" style="display: flex; flex-direction: column; gap: 8px;">
+              <!-- Dynamic test scenarios -->
+            </div>
+          </div>
+
+          <!-- TAB 5: Version Management (FR-15) -->
+          <div id="insp-pane-versions" style="display: none; display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 12px; font-weight: 700;">Workflow Version History (FR-15)</span>
+              <button id="btn-save-new-version" class="btn-action" style="font-size: 11px;">+ Save Version</button>
+            </div>
+            <div style="font-size: 11.5px; color: var(--text-muted);">
+              Approved versions are immutable. Edits to an approved workflow automatically fork into a new version with status "Under Review" (FR-13.5).
+            </div>
+            <div id="version-history-list" style="display: flex; flex-direction: column; gap: 8px;">
+              <!-- Dynamic version items -->
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- TAB 2: Worked Example Walkthrough (Section 5.7 & Section 12) -->
+  <main id="tab-worked-example" class="main-content-view" style="display: none; padding: 24px; overflow-y: auto;">
+    <div style="max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px;">
+      <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 24px; box-shadow: var(--shadow-sm);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <div>
+            <span style="font-size: 12px; font-weight: 700; color: var(--brand-primary); text-transform: uppercase;">SRS Section 5.7 &bull; Architecture Section 12</span>
+            <h2 style="font-size: 22px; margin-top: 4px; color: var(--text-primary);">Worked Example: Purchase Approval SOP</h2>
+            <p style="color: var(--text-secondary); font-size: 13.5px; margin-top: 4px;">
+              Complete demonstration of how the system parses natural-language statements, handles boundary thresholds, detects ambiguities, validates 11 formal rules, and generates 100% branch test cases.
+            </p>
+          </div>
+          <button id="btn-load-worked-example" class="btn-action btn-primary" style="padding: 8px 16px;">
+            Load in Interactive Studio
+          </button>
+        </div>
+
+        <!-- Conversion Table from SRS 5.7 -->
+        <h3 style="font-size: 15px; margin-top: 24px; margin-bottom: 12px;">1. Sentence-by-Sentence Extraction Table (SRS Section 5.7)</h3>
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th style="width: 32%;">SOP Statement</th>
+              <th style="width: 38%;">Extracted Information</th>
+              <th style="width: 30%;">Synthesized Workflow Element</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. "The Procurement Officer prepares a purchase request."</strong></td>
+              <td>Activity: Prepare purchase request<br>Role: <code>Procurement Officer</code></td>
+              <td>Activity Node (<code>n_prep</code>)</td>
+            </tr>
+            <tr>
+              <td><strong>2. "If the amount is above Rs. 50,000, the request goes to the Finance Manager for approval; otherwise the Department Head approves it."</strong></td>
+              <td>Condition: <code>amount > 50,000</code><br>Outcomes: Finance Manager approval / Department Head approval</td>
+              <td>Decision Node (<code>n_dec_amt</code>) with 2 labeled branches: <code>Yes (&gt; 50,000)</code> and <code>No (otherwise)</code></td>
+            </tr>
+            <tr>
+              <td><strong>3. "Rejected requests are returned to the requester."</strong></td>
+              <td>Alternative outcome: Rejected<br>Activity: Return request<br><span style="color:#ef4444;font-weight:600;">⚠ Missing Role</span></td>
+              <td>Decision Node (<code>n_dec_stat</code>) Rejected branch to Activity Node (<code>n_return</code>)</td>
+            </tr>
+            <tr>
+              <td><strong>4. "After approval, the Procurement Officer places the order with the vendor."</strong></td>
+              <td>Activity: Place order<br>Role: <code>Procurement Officer</code><br>Sequence: After approval</td>
+              <td>Activity Node (<code>n_order</code>), then End (<code>n_end_success</code>)</td>
+            </tr>
+            <tr>
+              <td><strong>5. "The request should be reviewed soon."</strong></td>
+              <td><span style="color:#d97706;font-weight:600;">⚠ Vague phrase ('soon')</span><br>No role and no time limit given.</td>
+              <td>Flagged as Ambiguity (V-10) for human Reviewer resolution</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Problems Checker Found from Architecture Section 12.2 -->
+        <h3 style="font-size: 15px; margin-top: 24px; margin-bottom: 12px;">2. Problems the Checker Would Find (Architecture Section 12.2)</h3>
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th style="width: 30%;">Finding</th>
+              <th style="width: 15%;">Rule Violated</th>
+              <th style="width: 15%;">Severity</th>
+              <th style="width: 40%;">Reviewer Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>"Return request to requester" has no responsible role</strong></td>
+              <td><code>V-08</code></td>
+              <td><span style="color:#d97706; font-weight:700;">Warning</span></td>
+              <td>Adds a role, for example <code>Procurement Officer</code></td>
+            </tr>
+            <tr>
+              <td><strong>"The request should be reviewed soon" is vague: no role and no time limit</strong></td>
+              <td><code>V-10</code></td>
+              <td><span style="color:#d97706; font-weight:700;">Warning</span></td>
+              <td>Adds a role and a deadline (e.g. "Within 48 hours"), or rejects the reading</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Test Cases from Architecture Section 12.3 -->
+        <h3 style="font-size: 15px; margin-top: 24px; margin-bottom: 12px;">3. Test Cases &amp; 100% Branch Coverage (Architecture Section 12.3)</h3>
+        <p style="font-size: 12.5px; color: var(--text-secondary); margin-bottom: 12px;">
+          These four test cases cover all four decision branches, achieving <strong>100% branch coverage</strong>. Note that <code>TS-02</code> explicitly tests the boundary limit: exactly Rs. 50,000 is not "above" 50,000.
+        </p>
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th style="width: 10%;">ID</th>
+              <th style="width: 25%;">Test Input</th>
+              <th style="width: 35%;">Path We Expect</th>
+              <th style="width: 30%;">Branches Covered</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>TS-01</strong></td>
+              <td>Amount 60,000; Approved</td>
+              <td><code>Start &rarr; Prepare request &rarr; Finance Manager approval &rarr; Approved? Yes &rarr; Place order &rarr; End</code></td>
+              <td>Amount &gt; 50,000: Yes; Approved: Yes</td>
+            </tr>
+            <tr>
+              <td><strong>TS-02</strong></td>
+              <td>Amount 50,000; Approved</td>
+              <td><code>Start &rarr; Prepare request &rarr; Department Head approval &rarr; Approved? Yes &rarr; Place order &rarr; End</code></td>
+              <td>Amount &gt; 50,000: No; Approved: Yes (Boundary Test)</td>
+            </tr>
+            <tr>
+              <td><strong>TS-03</strong></td>
+              <td>Amount 75,000; Rejected</td>
+              <td><code>Start &rarr; Prepare request &rarr; Finance Manager approval &rarr; Approved? No &rarr; Return request &rarr; End</code></td>
+              <td>Amount &gt; 50,000: Yes; Approved: No</td>
+            </tr>
+            <tr>
+              <td><strong>TS-04</strong></td>
+              <td>Amount 20,000; Rejected</td>
+              <td><code>Start &rarr; Prepare request &rarr; Department Head approval &rarr; Approved? No &rarr; Return request &rarr; End</code></td>
+              <td>Amount &gt; 50,000: No; Approved: No</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- TAB 3: SRS Requirements Explorer -->
+  <main id="tab-srs-explorer" class="main-content-view" style="display: none; padding: 24px; overflow-y: auto;">
+    <div style="max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px;">
+      <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 24px; box-shadow: var(--shadow-sm);">
+        <h2 style="font-size: 22px; color: var(--text-primary);">Software Requirements Specification (IEEE 830)</h2>
+        <div style="font-size: 13.5px; color: var(--text-secondary); margin-top: 4px;">
+          Functional Requirements (FR-01 to FR-17), Non-Functional Requirements (NFR-01 to NFR-12), and Traceability Matrix.
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; margin-top: 20px;">
+          <!-- Requirement Cards -->
+          <div class="sop-input-card">
+            <div style="font-weight: 700; color: var(--brand-primary); font-size: 13px;">FR-01: User Authentication</div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Registered user login, salted hashed passwords, 3 roles (General User, Reviewer/Approver, Admin), 30-min idle session timeout.</p>
+          </div>
+          <div class="sop-input-card">
+            <div style="font-weight: 700; color: var(--brand-primary); font-size: 13px;">FR-02: Project Management</div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Authenticated users create projects and associate uploaded SOPs and generated workflows.</p>
+          </div>
+          <div class="sop-input-card">
+            <div style="font-weight: 700; color: var(--brand-primary); font-size: 13px;">FR-03: SOP Upload &amp; Input</div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Support PDF, DOCX and text paste; validate files; reject files > 20 MB; English non-scanned text.</p>
+          </div>
+          <div class="sop-input-card">
+            <div style="font-weight: 700; color: var(--brand-primary); font-size: 13px;">FR-04: SOP Text Extraction</div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Extract readable text, preserve headings, paragraphs, lists and source character location.</p>
+          </div>
+          <div class="sop-input-card">
+            <div style="font-weight: 700; color: var(--brand-primary); font-size: 13px;">FR-05: Activity &amp; Role Extraction</div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Identify actions, responsible department/person, sequence, dependencies, and approvals.</p>
+          </div>
+          <div class="sop-input-card">
+            <div style="font-weight: 700; color: var(--brand-primary); font-size: 13px;">FR-06: Condition &amp; Rule Extraction</div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Identify conditional statements, IF/THEN rules, thresholds (e.g. > 50,000), outcomes (Yes/No), flag ambiguous conditions.</p>
+          </div>
+          <div class="sop-input-card">
+            <div style="font-weight: 700; color: var(--brand-primary); font-size: 13px;">FR-07: Workflow Generation</div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Generate activity nodes, decision nodes, connections, alternative branches, Start and End points.</p>
+          </div>
+          <div class="sop-input-card">
+            <div style="font-weight: 700; color: var(--brand-primary); font-size: 13px;">FR-08: Workflow Visualization</div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Visual flowchart display; distinguish activities from decisions; display conditions on branch edges; zoom and pan.</p>
+          </div>
+          <div class="sop-input-card">
+            <div style="font-weight: 700; color: var(--brand-primary); font-size: 13px;">FR-09: SOP-to-Workflow Traceability</div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Associate workflow elements with source SOP statements; select element to highlight source text and vice versa.</p>
+          </div>
+          <div class="sop-input-card">
+            <div style="font-weight: 700; color: var(--brand-primary); font-size: 13px;">FR-10: Workflow Validation</div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Detect missing branches, disconnected nodes, missing Start/End, incomplete decisions, conflicting rules, missing roles.</p>
+          </div>
+          <div class="sop-input-card">
+            <div style="font-weight: 700; color: var(--brand-primary); font-size: 13px;">FR-11: Ambiguity Detection</div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Identify ambiguous statements, identify affected workflow element, allow user to resolve manually.</p>
+          </div>
+          <div class="sop-input-card">
+            <div style="font-weight: 700; color: var(--brand-primary); font-size: 13px;">FR-12: Workflow Editing</div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Edit activity descriptions, modify roles, add/delete nodes, modify connections and conditions; live revalidation.</p>
+          </div>
+          <div class="sop-input-card">
+            <div style="font-weight: 700; color: var(--brand-primary); font-size: 13px;">FR-13: Human Review &amp; Approval</div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Authorized review; status indicators (Generated, Under Review, Approved); explicit approval required; editing approved creates new version.</p>
+          </div>
+          <div class="sop-input-card">
+            <div style="font-weight: 700; color: var(--brand-primary); font-size: 13px;">FR-14: Workflow Testing</div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Identify decision points, generate test scenarios for decision paths, display expected path and branch coverage.</p>
+          </div>
+          <div class="sop-input-card">
+            <div style="font-weight: 700; color: var(--brand-primary); font-size: 13px;">FR-15: Version Management</div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Save finalized workflows, maintain versions, record date and user, allow retrieval of earlier versions.</p>
+          </div>
+          <div class="sop-input-card">
+            <div style="font-weight: 700; color: var(--brand-primary); font-size: 13px;">FR-16: Export &amp; Reporting</div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Export workflows (JSON, SVG); human-readable process report with activities, roles, conditions, diagram, validation and traceability.</p>
+          </div>
+          <div class="sop-input-card">
+            <div style="font-weight: 700; color: var(--brand-primary); font-size: 13px;">FR-17: User &amp; Access Admin</div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Create/deactivate users, assign roles, configure upload limits and AI services, maintain comprehensive audit log.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- TAB 4: Architecture & Design Explorer -->
+  <main id="tab-arch-explorer" class="main-content-view" style="display: none; padding: 24px; overflow-y: auto;">
+    <div style="max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px;">
+      <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 24px; box-shadow: var(--shadow-sm);">
+        <h2 style="font-size: 22px; color: var(--text-primary);">Software Architecture &amp; Design</h2>
+        <div style="font-size: 13.5px; color: var(--text-secondary); margin-top: 4px;">
+          Modular 5-Layer Architecture (Figure 1), 10-Step Processing Pipeline (Figure 2), ER Data Model (Figure 4), and REST API (Section 8.1).
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 18px; margin-top: 24px;">
+          <!-- Layer 1 -->
+          <div style="background: #f0fdf4; border: 2px solid #86efac; border-radius: 8px; padding: 14px;">
+            <div style="font-weight: 700; color: #166534; font-size: 13px;">1. PRESENTATION LAYER (Browser SPA)</div>
+            <div style="font-size: 12px; color: #15803d; margin-top: 4px;">SOP Upload / Text Entry &bull; Interactive SVG Workflow Canvas &bull; Review, Warnings &amp; Source Traceability &bull; Testing &amp; Export &bull; Admin Console</div>
+          </div>
+          <!-- Layer 2 -->
+          <div style="background: #eff6ff; border: 2px solid #93c5fd; border-radius: 8px; padding: 14px;">
+            <div style="font-weight: 700; color: #1e40af; font-size: 13px;">2. API LAYER (REST / JSON over HTTPS - Section 8.1)</div>
+            <div style="font-size: 12px; color: #1d4ed8; margin-top: 4px;">API Gateway &bull; Request Validation &bull; Authentication &amp; RBAC Enforcement &bull; Async Job Manager (NFR-01)</div>
+          </div>
+          <!-- Layer 3 -->
+          <div style="background: #fdf4ff; border: 2px solid #f0abfc; border-radius: 8px; padding: 14px;">
+            <div style="font-weight: 700; color: #86198f; font-size: 13px;">3. APPLICATION / DOMAIN LAYER</div>
+            <div style="font-size: 12px; color: #a21caf; margin-top: 4px;">Project Service &bull; SOP Ingestion &bull; Extraction Orchestrator &bull; Workflow Generator &bull; Validation Engine &bull; Ambiguity Detector &bull; Traceability &bull; Test Scenario Generator &bull; Version Manager</div>
+          </div>
+          <!-- Layer 4 -->
+          <div style="background: #fffbeb; border: 2px solid #fde68a; border-radius: 8px; padding: 14px;">
+            <div style="font-weight: 700; color: #92400e; font-size: 13px;">4. ADAPTER LAYER (Swappable Connectors - NFR-07)</div>
+            <div style="font-size: 12px; color: #b45309; margin-top: 4px;">Document Parser Adapter (PDF/DOCX) &bull; NLP/LLM Adapter &bull; Rule Engine &bull; Diagram Renderer &bull; Auth Provider &bull; File Storage Adapter</div>
+          </div>
+          <!-- Layer 5 -->
+          <div style="background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 8px; padding: 14px;">
+            <div style="font-weight: 700; color: #334155; font-size: 13px;">5. DATA LAYER (Relational Database &amp; Object Store)</div>
+            <div style="font-size: 12px; color: #475569; margin-top: 4px;">PostgreSQL / SQLite Database &bull; Tables: users, projects, sops, sentences, extracted_items, workflows, versions, nodes, edges, validation_issues, audit_log</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- TAB 5: Admin Console & Audit Log -->
+  <main id="tab-admin-view" class="main-content-view" style="display: none; padding: 24px; overflow-y: auto;">
+    <div style="max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px;">
+      <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 24px; box-shadow: var(--shadow-sm);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <div>
+            <h2 style="font-size: 20px; color: var(--text-primary);">Administration &amp; System Settings (FR-17)</h2>
+            <div style="font-size: 12.5px; color: var(--text-secondary);">Manage user accounts, assign roles, configure limits, and monitor system audit log.</div>
+          </div>
+          <span style="font-size: 11px; background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 4px; font-weight: 700;">ADMINISTRATOR CONSOLE</span>
+        </div>
+
+        <!-- System Settings Form (FR-17.3) -->
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; background: var(--bg-hover); padding: 14px; border-radius: 8px;">
+          <div class="form-group">
+            <label>Max Upload Size (MB)</label>
+            <input type="number" id="setting-upload-limit" class="form-control" value="20">
+          </div>
+          <div class="form-group">
+            <label>Session Timeout (Minutes)</label>
+            <input type="number" id="setting-session-timeout" class="form-control" value="30">
+          </div>
+          <div class="form-group">
+            <label>NLP/LLM Service Connector</label>
+            <select id="setting-nlp-service" class="form-control">
+              <option value="hybrid">Rule-Engine + LLM Hybrid Pipeline (D-02)</option>
+              <option value="local">Local On-Premises Model (Offline)</option>
+              <option value="rules">Pure Deterministic Rules Only</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Audit Log (FR-17.4) -->
+        <h3 style="font-size: 15px; margin-bottom: 10px;">Security &amp; Activity Audit Trail (FR-17.4)</h3>
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th style="width: 18%;">Timestamp</th>
+              <th style="width: 22%;">User</th>
+              <th style="width: 15%;">Action</th>
+              <th style="width: 20%;">Target Element</th>
+              <th style="width: 25%;">Activity Details</th>
+            </tr>
+          </thead>
+          <tbody id="audit-log-tbody">
+            <!-- Dynamic audit rows -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL: Pipeline Processing Dialog (Steps 1-8 Animation) -->
+  <div id="modal-pipeline" class="modal-overlay" style="display: none;">
+    <div class="modal-container" style="max-width: 540px;">
+      <div class="modal-header">
+        <h3 style="font-size: 16px; font-weight: 700;">Synthesizing Workflow from SOP</h3>
+      </div>
+      <div class="modal-body">
+        <div style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 16px;">
+          Executing asynchronous processing pipeline (Figure 2: Steps 1 to 8):
+        </div>
+
+        <div style="display: flex; flex-direction: column;">
+          <div class="pipeline-step-item" id="pipe-step-1">
+            <div class="step-indicator" id="ind-1">1</div>
+            <div>
+              <div style="font-weight: 600; font-size: 13px;">Document Ingestion &amp; Size Check</div>
+              <div style="font-size: 11px; color: var(--text-muted);">Validating document format and 20MB threshold (FR-03.4)</div>
+            </div>
+          </div>
+          <div class="pipeline-step-item" id="pipe-step-2">
+            <div class="step-indicator" id="ind-2">2</div>
+            <div>
+              <div style="font-weight: 600; font-size: 13px;">Text Parsing &amp; Sentence Segmentation</div>
+              <div style="font-size: 11px; color: var(--text-muted);">Extracting clauses and character offsets (FR-04)</div>
+            </div>
+          </div>
+          <div class="pipeline-step-item" id="pipe-step-3">
+            <div class="step-indicator" id="ind-3">3</div>
+            <div>
+              <div style="font-weight: 600; font-size: 13px;">Entity, Action &amp; Role Extraction</div>
+              <div style="font-size: 11px; color: var(--text-muted);">Identifying roles, sequences and approval tasks (FR-05)</div>
+            </div>
+          </div>
+          <div class="pipeline-step-item" id="pipe-step-4">
+            <div class="step-indicator" id="ind-4">4</div>
+            <div>
+              <div style="font-weight: 600; font-size: 13px;">Rules, Thresholds &amp; Decision Branching</div>
+              <div style="font-size: 11px; color: var(--text-muted);">Parsing conditional logic (e.g. amount > 50,000) (FR-06)</div>
+            </div>
+          </div>
+          <div class="pipeline-step-item" id="pipe-step-5">
+            <div class="step-indicator" id="ind-5">5</div>
+            <div>
+              <div style="font-weight: 600; font-size: 13px;">Workflow Graph Synthesis &amp; Layout</div>
+              <div style="font-size: 11px; color: var(--text-muted);">Generating Start, End, activities and decision diamonds (FR-07)</div>
+            </div>
+          </div>
+          <div class="pipeline-step-item" id="pipe-step-6">
+            <div class="step-indicator" id="ind-6">6</div>
+            <div>
+              <div style="font-weight: 600; font-size: 13px;">Validation Engine &amp; Ambiguity Flagging</div>
+              <div style="font-size: 11px; color: var(--text-muted);">Executing rules V-01 to V-11 and vagueness checks (FR-10, FR-11)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-cancel-pipeline" class="btn-action">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Export Menu -->
+  <div id="modal-export" class="modal-overlay" style="display: none;">
+    <div class="modal-container" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3 style="font-size: 16px; font-weight: 700;">Export Workflow &amp; Process Artifacts (FR-16)</h3>
+        <button class="ctrl-btn" onclick="document.getElementById('modal-export').style.display='none'">✕</button>
+      </div>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+        <div class="sop-input-card" style="cursor: pointer;" id="opt-export-report">
+          <div style="font-weight: 700; color: var(--brand-primary); font-size: 13px;">Comprehensive Human-Readable Report (FR-16.2, 16.3)</div>
+          <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">
+            Full printable specification including metadata, extracted tables, flowchart image, V-01..V-11 validation results, test scenarios, and requirements traceability matrix.
+          </div>
+        </div>
+
+        <div class="sop-input-card" style="cursor: pointer;" id="opt-export-json">
+          <div style="font-weight: 700; color: var(--brand-primary); font-size: 13px;">JSON Graph Data Model (Section 6.3)</div>
+          <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">
+            Structured nodes, edges, extracted entities, and metadata formatted for programmatic integration or archiving.
+          </div>
+        </div>
+
+        <div class="sop-input-card" style="cursor: pointer;" id="opt-export-svg">
+          <div style="font-weight: 700; color: var(--brand-primary); font-size: 13px;">Scalable Vector Diagram (SVG)</div>
+          <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">
+            High-resolution vector flowchart for documentation, presentations, or publication.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Ambiguity Clarification Form -->
+  <div id="modal-clarify-ambiguity" class="modal-overlay" style="display: none;">
+    <div class="modal-container" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 style="font-size: 15px; font-weight: 700;">Resolve Ambiguity (FR-11, UC-02)</h3>
+        <button class="ctrl-btn" onclick="document.getElementById('modal-clarify-ambiguity').style.display='none'">✕</button>
+      </div>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: 12px;">
+        <div id="clarify-original-sentence" style="font-style: italic; font-size: 12.5px; background: var(--bg-hover); padding: 10px; border-radius: 6px;"></div>
+        
+        <div class="form-group">
+          <label>Assign Responsible Role (e.g. Procurement Officer)</label>
+          <input type="text" id="clarify-role-input" class="form-control" placeholder="e.g. Procurement Officer">
+        </div>
+
+        <div class="form-group">
+          <label>Specify Concrete Deadline / Threshold</label>
+          <input type="text" id="clarify-deadline-input" class="form-control" placeholder="e.g. Within 48 hours">
+        </div>
+
+        <div class="form-group">
+          <label>Reviewer Resolution Note</label>
+          <input type="text" id="clarify-note-input" class="form-control" placeholder="e.g. Clarified vague 'soon' requirement as 48-hr SLA">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-action" onclick="document.getElementById('modal-clarify-ambiguity').style.display='none'">Cancel</button>
+        <button id="btn-submit-clarification" class="btn-action btn-primary">Save Resolution &amp; Revalidate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Full Authentication & Sign-In Dialog (FR-01, Section 8.1) -->
+  <div id="modal-auth-login" class="modal-overlay" style="display: none;">
+    <div class="modal-container" style="max-width: 440px;">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <div class="tu-logo-badge" style="padding: 2px 7px; font-size: 10px;">AUTH</div>
+          <h3 style="font-size: 15px; font-weight: 700;">Account Authentication</h3>
+        </div>
+        <button class="ctrl-btn" id="btn-close-login-modal">✕</button>
+      </div>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+        <div style="font-size: 12px; color: var(--text-secondary);">
+          Sign in to your authorized Tezpur University account to access workflow verification, reviewer approval, and administrative audit trails.
+        </div>
+
+        <div id="login-error-alert" style="display: none; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 8px 12px; border-radius: 6px; font-size: 11.5px; font-weight: 600;">
+          Invalid credentials.
+        </div>
+
+        <form id="auth-login-form" style="display: flex; flex-direction: column; gap: 12px;" onsubmit="return false;">
+          <div class="form-group">
+            <label for="login-email">University Email</label>
+            <input type="email" id="login-email" class="form-control" placeholder="name@tezu.ernet.in" required autocomplete="username">
+          </div>
+
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <label for="login-password">Password</label>
+              <button type="button" id="btn-toggle-show-pw" style="background: none; border: none; font-size: 10.5px; color: var(--brand-primary); cursor: pointer; font-weight: 600;">Show</button>
+            </div>
+            <input type="password" id="login-password" class="form-control" placeholder="Enter password..." required autocomplete="current-password">
+          </div>
+
+          <button type="submit" id="btn-submit-login" class="btn-action btn-primary" style="justify-content: center; padding: 8px; margin-top: 4px; font-size: 13px;">
+            Sign In to Platform
+          </button>
+        </form>
+
+        <div style="border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 4px;">
+          <div style="font-size: 10.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">
+            Fast Academic Demo Sign-In (1-Click):
+          </div>
+          <div class="quick-login-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+            <button class="btn-demo-persona" data-persona="u_rev" title="Reviewer / Approver (Full review & approval rights)">
+              <strong>Abhijit Sinha</strong>
+              <span>Reviewer</span>
+            </button>
+            <button class="btn-demo-persona" data-persona="u_admin" title="Administrator (Settings, audit logs, accounts)">
+              <strong>Prof. Dhruba K. B.</strong>
+              <span>Administrator</span>
+            </button>
+            <button class="btn-demo-persona" data-persona="u_user1" title="General User (Upload, conversion, authoring)">
+              <strong>Meenakshi B.</strong>
+              <span>General User</span>
+            </button>
+            <button class="btn-demo-persona" data-persona="u_user2" title="General User (Upload, conversion, authoring)">
+              <strong>Pragyan Deori</strong>
+              <span>General User</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Inactive Session Timeout (FR-01.5) -->
+  <div id="modal-session-timeout" class="modal-overlay" style="display: none;">
+    <div class="modal-container" style="max-width: 400px; text-align: center;">
+      <div class="modal-body" style="padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 12px;">
+        <div style="width: 48px; height: 48px; border-radius: 50%; background: #fffbeb; color: #d97706; display: flex; align-items: center; justify-content: center;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <h3 style="font-size: 16px; font-weight: 700;">Session Inactivity Notice (FR-01.5)</h3>
+        <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.45;">
+          Your current session has been idle for 30 minutes. In accordance with university security policies, your session has been temporarily locked.
+        </p>
+        <div style="display: flex; gap: 8px; width: 100%; margin-top: 8px;">
+          <button id="btn-extend-session" class="btn-action btn-primary" style="flex: 1; justify-content: center; padding: 8px;">
+            Resume Active Session
+          </button>
+          <button id="btn-timeout-logout" class="btn-action" style="flex: 1; justify-content: center; padding: 8px;">
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Scripts: bundled for seamless execution under both file:/// and http:// protocols -->
+  <script src="js/bundle.js"></script>
+</body>
+</html>
