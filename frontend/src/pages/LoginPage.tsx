@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api from '../api/client';
 import { homePath, useAuthStore } from '../store/authStore';
@@ -61,23 +61,20 @@ export const LoginPage: React.FC = () => {
       </div>
 
       <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 24px 60px', gap: 80, flexWrap: 'wrap' }}>
-        <div style={{ width: 340, color: 'var(--muted)' }} className="hidden md:block">
-          <p className="caps" style={{ marginBottom: 14 }}>SOP to flowchart</p>
-          <h1 style={{ color: 'var(--ink)', marginBottom: 14 }}>Turn written procedures into diagrams you can check.</h1>
-          <p style={{ marginBottom: 26 }}>
-            Upload an SOP or paste its steps. AutoSOP draws the flowchart, points out gaps, and keeps every version of your edits.
-          </p>
-          <Sketch />
+        <div style={{ width: 340, color: 'var(--muted)', textAlign: 'center' }} className="login-hero">
+          <h1 style={{ color: 'var(--ink)', fontWeight: 700, fontSize: 24, letterSpacing: '0.04em', marginBottom: 24 }}>
+            AUTOMATIC SOP WORKFLOW
+          </h1>
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <Sketch />
+          </div>
         </div>
 
         <form onSubmit={submit} style={{ width: 340 }}>
           <a href="/" className="wordmark" style={{ display: 'block', marginBottom: 6 }}>
             Auto<i>SOP</i>
           </a>
-          <h2 style={{ marginBottom: 4 }}>Sign in</h2>
-          <p className="muted small" style={{ marginBottom: 20 }}>
-            Use the account an administrator set up for you.
-          </p>
+          <h2 style={{ marginBottom: 18 }}>Sign in</h2>
 
           {params.get('ended') && (
             <div className="notice notice-warn" style={{ marginBottom: 16 }}>
@@ -103,8 +100,8 @@ export const LoginPage: React.FC = () => {
           <button className="btn btn-primary" style={{ width: '100%', padding: '9px 14px' }} disabled={busy}>
             {busy ? 'Signing in…' : 'Sign in'}
           </button>
-          <p className="muted tiny" style={{ marginTop: 18 }}>
-            Forgotten your password? Ask an administrator to reset it.
+          <p className="small" style={{ marginTop: 16 }}>
+            New here? <Link to="/register">Create an account</Link>
           </p>
         </form>
       </div>

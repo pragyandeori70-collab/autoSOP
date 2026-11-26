@@ -4,7 +4,6 @@
 
 **Department of Computer Science and Engineering, Tezpur University**  
 **Course:** CSMC502 – Software Engineering Lab  
-**Faculty Advisor / Evaluator:** Prof. Dhruba K. Bhattacharyya  
 
 ### Project Authors & Roll Numbers
 1. **Abhijit Sinha** — Roll No. `CSM25051`
@@ -56,7 +55,7 @@ The login screen features 1-click persona buttons for academic review:
 
 | Role | Email | Password | Name & Access Rights |
 |---|---|---|---|
-| **Admin** | `admin@workflow.com` | `admin123` | Prof. Dhruba K. Bhattacharyya (Full user management & audit logs) |
+| **Admin** | `admin@workflow.com` | `admin123` | Administrator (Full user management & audit logs) |
 | **Procurement Officer** | `procurement@workflow.com` | `officer123` | Abhijit Sinha (Upload SOPs, synthesize & edit workflows) |
 | **Department Head** | `depthead@workflow.com` | `head123` | Dr. Priya Sharma (Managerial review, approve/reject workflows) |
 | **Finance Manager** | `finance@workflow.com` | `finance123` | Dr. Santhosh Kumar (High-value threshold review, approve/reject) |

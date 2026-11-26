@@ -13,6 +13,7 @@ const EVENT_LABELS: Record<string, string> = {
   SETTING_CHANGE: 'Setting change',
   USER_CREATE: 'User created',
   USER_DEACTIVATE: 'User deactivated',
+  USER_DELETE: 'User deleted',
   PASSWORD_RESET: 'Password reset',
 };
 

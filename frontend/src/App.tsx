@@ -6,6 +6,8 @@ import { AppLayout } from './components/layout/AppLayout';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 
 import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { ProjectPage } from './pages/ProjectPage';
 import { FlowPage } from './pages/FlowPage';
@@ -45,9 +47,12 @@ export const App: React.FC = () => {
       />
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
 
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
+            <Route path="/profile" element={<ProfilePage />} />
+
             {/* General users */}
             <Route element={<ProtectedRoute role="User" />}>
               <Route path="/projects" element={<ProjectsPage />} />

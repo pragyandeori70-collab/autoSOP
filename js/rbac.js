@@ -7,12 +7,11 @@
 export const USERS = [
   {
     id: "u_admin",
-    name: "Prof. Dhruba K. Bhattacharyya",
-    email: "dhruba@tezu.ernet.in",
+    name: "Administrator",
+    email: "admin@workflow.com",
     password: "admin123",
     role: "Administrator",
     department: "Computer Science & Engineering",
-    designation: "Faculty Advisor & System Admin",
     avatarColor: "#dc2626"
   },
   {

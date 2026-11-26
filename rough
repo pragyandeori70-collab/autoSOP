@@ -1,0 +1,17 @@
+Terminal 1 — Start the Flask Backend Server (http://localhost:5000)
+
+cd "c:\Users\DELL\.gemini\antigravity\scratch\sop-workflow-converter\backend"
+python run.py
+
+
+Terminal 2 — Start the React Frontend (http://localhost:5173)
+
+cd "c:\Users\DELL\.gemini\antigravity\scratch\sop-workflow-converter\frontend"
+npm run dev -- --host
+
+
+
+
+Role	        Email	            Password	Landing Page
+General User	user@workflow.com	user12345	/projects
+Administrator	admin@workflow.com	admin123	/admin/users

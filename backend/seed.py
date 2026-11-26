@@ -23,7 +23,7 @@ def seed():
             users = [
                 User(
                     id="u_admin",
-                    name="Prof. Dhruba K. Bhattacharyya",
+                    name="Administrator",
                     email="admin@workflow.com",
                     password_hash=hash_pw("admin123"),
                     role="Admin",

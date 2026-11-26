@@ -65,7 +65,7 @@ class WorkflowEngineService:
                 # Branches: Approval path & Alternate path
                 act_yes_id = f"n_act_yes_{index + 1}"
                 act_no_id = f"n_act_no_{index + 1}"
-                branch_role = item.get("role") or ""
+                branch_role = item.get("role") or "User"
 
                 nodes.append({
                     "id": act_yes_id,
@@ -146,7 +146,7 @@ class WorkflowEngineService:
             else:
                 act_id = f"n_act_{index + 1}"
                 label = item["text"] if len(item["text"]) <= 42 else item["text"][:40] + "..."
-                role = item.get("role") or ""
+                role = item.get("role") or "User"
 
                 nodes.append({
                     "id": act_id,

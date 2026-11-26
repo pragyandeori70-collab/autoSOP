@@ -56,6 +56,9 @@ def bootstrap(app):
         # Only two roles remain.
         for user in User.query.filter(~User.role.in_(["User", "Admin"])).all():
             user.role = "User"
+        admin_user = db.session.get(User, "u_admin")
+        if admin_user:
+            admin_user.name = "Administrator"
 
         for uid, name, email, password, role in DEFAULT_ACCOUNTS:
             if not User.query.filter_by(email=email).first():

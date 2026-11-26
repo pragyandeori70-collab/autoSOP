@@ -17,8 +17,12 @@ export const AppLayout: React.FC = () => {
           { to: '/admin/users', text: 'Users' },
           { to: '/admin/settings', text: 'Settings' },
           { to: '/admin/audit', text: 'Audit log' },
+          { to: '/profile', text: 'Profile' },
         ]
-      : [{ to: '/projects', text: 'Projects' }];
+      : [
+          { to: '/projects', text: 'Projects' },
+          { to: '/profile', text: 'Profile' },
+        ];
 
   const signOut = async () => {
     await logout();
@@ -40,10 +44,10 @@ export const AppLayout: React.FC = () => {
             ))}
           </nav>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }} className="small">
-            <span style={{ textAlign: 'right', lineHeight: 1.25 }}>
+            <Link to="/profile" style={{ textAlign: 'right', lineHeight: 1.25, color: 'inherit', textDecoration: 'none' }} title="Edit profile">
               <span style={{ display: 'block', fontWeight: 500 }}>{user.name}</span>
               <span className="muted tiny">{roleLabel(user.role)}</span>
-            </span>
+            </Link>
             <button className="btn btn-small btn-quiet" onClick={toggleTheme}>
               {theme === 'dark' ? 'Light' : 'Dark'}
             </button>

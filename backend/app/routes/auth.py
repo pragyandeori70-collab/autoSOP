@@ -11,7 +11,7 @@ from flask_jwt_extended import (
 )
 
 from app import db
-from app.models import User
+from app.models import User, gen_uuid
 from app.utils import auth_required, get_settings, log_action
 
 auth_bp = Blueprint("auth", __name__)
@@ -24,6 +24,37 @@ def _tokens_for(user_id):
         create_access_token(identity=user_id, expires_delta=lifetime),
         create_refresh_token(identity=user_id, expires_delta=lifetime),
     )
+
+
+@auth_bp.route("/register", methods=["POST"])
+def register():
+    data = request.get_json() or {}
+    name = (data.get("name") or "").strip()
+    email = (data.get("email") or "").strip().lower()
+    password = data.get("password") or ""
+
+    if not name or not email or not password:
+        return jsonify({"error": "Enter your full name, email and password."}), 400
+    if len(password) < 8:
+        return jsonify({"error": "The password needs at least 8 characters."}), 400
+    if User.query.filter_by(email=email).first():
+        return jsonify({"error": "An account with that email address already exists."}), 409
+
+    hashed = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+    user = User(
+        id=gen_uuid(),
+        name=name[:120],
+        email=email[:120],
+        password_hash=hashed,
+        role="User",
+        is_active=True,
+    )
+    db.session.add(user)
+    db.session.flush()
+    log_action(user.id, "USER_CREATE", user.email, f"Self-registered account ({name})")
+    db.session.commit()
+
+    return jsonify({"user": user.to_dict(), "message": "Account created."}), 201
 
 
 @auth_bp.route("/login", methods=["POST"])
@@ -74,3 +105,28 @@ def logout():
 @auth_required()
 def me():
     return jsonify({"user": g.user.to_dict()}), 200
+
+
+@auth_bp.route("/profile", methods=["PUT"])
+@auth_required()
+def update_profile():
+    data = request.get_json() or {}
+    user = g.user
+
+    if "name" in data:
+        name = (data.get("name") or "").strip()
+        if not name:
+            return jsonify({"error": "Your name cannot be empty."}), 400
+        user.name = name[:120]
+
+    if "email" in data:
+        email = (data.get("email") or "").strip().lower()
+        if not email:
+            return jsonify({"error": "Your email cannot be empty."}), 400
+        if email != user.email:
+            if User.query.filter_by(email=email).first():
+                return jsonify({"error": "Someone else is already using that email address."}), 409
+            user.email = email[:120]
+
+    db.session.commit()
+    return jsonify({"user": user.to_dict()}), 200

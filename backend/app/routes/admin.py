@@ -8,7 +8,11 @@ import bcrypt
 from flask import Blueprint, g, jsonify, request
 
 from app import db
-from app.models import AuditLog, User, gen_uuid
+from app.models import (
+    ApprovalRequest, AuditLog, IssueDecision, Notification,
+    Project, SOP, User, Workflow, WorkflowEdge, WorkflowNode,
+    WorkflowVersion, gen_uuid,
+)
 from app.utils import (
     DEFAULT_SETTINGS, LLM_SERVICES, ROLE_ADMIN, ROLES, auth_required,
     get_settings, log_action, save_setting,
@@ -18,7 +22,7 @@ admin_bp = Blueprint("admin", __name__)
 
 AUDIT_EVENTS = [
     "LOGIN", "LOGOUT", "UPLOAD", "EXPORT", "ROLE_CHANGE",
-    "SETTING_CHANGE", "USER_CREATE", "USER_DEACTIVATE", "PASSWORD_RESET",
+    "SETTING_CHANGE", "USER_CREATE", "USER_DEACTIVATE", "USER_DELETE", "PASSWORD_RESET",
 ]
 
 
@@ -121,6 +125,47 @@ def reset_password(user_id):
     log_action(g.user.id, "PASSWORD_RESET", user.email, f"Reset the password for {user.name}")
     db.session.commit()
     return jsonify({"message": "Password reset."}), 200
+
+
+@admin_bp.route("/users/<user_id>", methods=["DELETE"])
+@auth_required(ROLE_ADMIN)
+def delete_user(user_id):
+    """Permanently delete a user account and its owned records."""
+    user = db.session.get(User, user_id)
+    if user is None:
+        return jsonify({"error": "No such user."}), 404
+    if user.id == g.user.id:
+        return jsonify({"error": "You cannot delete your own account."}), 400
+    if user.role == ROLE_ADMIN and user.is_active and _other_active_admins(user.id) == 0:
+        return jsonify({"error": "There must always be at least one active administrator."}), 400
+
+    name, email = user.name, user.email
+
+    # Clean up workflows belonging to this user or their SOPs
+    sop_ids = [s.id for s in SOP.query.filter_by(owner_id=user.id).all()]
+    wfs = Workflow.query.filter(
+        (Workflow.created_by == user.id) | (Workflow.sop_id.in_(sop_ids) if sop_ids else False)
+    ).all()
+    for wf in wfs:
+        WorkflowVersion.query.filter_by(workflow_id=wf.id).delete(synchronize_session=False)
+        IssueDecision.query.filter_by(workflow_id=wf.id).delete(synchronize_session=False)
+        WorkflowEdge.query.filter_by(workflow_id=wf.id).delete(synchronize_session=False)
+        WorkflowNode.query.filter_by(workflow_id=wf.id).delete(synchronize_session=False)
+        ApprovalRequest.query.filter_by(workflow_id=wf.id).delete(synchronize_session=False)
+        db.session.delete(wf)
+
+    ApprovalRequest.query.filter(
+        (ApprovalRequest.requested_by == user.id) | (ApprovalRequest.assigned_to == user.id)
+    ).delete(synchronize_session=False)
+    SOP.query.filter_by(owner_id=user.id).delete(synchronize_session=False)
+    Project.query.filter_by(owner_id=user.id).delete(synchronize_session=False)
+    Notification.query.filter_by(user_id=user.id).delete(synchronize_session=False)
+    AuditLog.query.filter_by(user_id=user.id).delete(synchronize_session=False)
+
+    db.session.delete(user)
+    log_action(g.user.id, "USER_DELETE", email, f"Deleted account {name} ({email})")
+    db.session.commit()
+    return jsonify({"message": f"Deleted {name}."}), 200
 
 
 # ── System settings ────────────────────────────────────────────────────────────

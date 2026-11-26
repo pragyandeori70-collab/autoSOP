@@ -80,6 +80,17 @@ export const AdminUsersPage: React.FC = () => {
     }
   };
 
+  const handleDelete = async (u: User) => {
+    if (!window.confirm(`Permanently delete ${u.name} (${u.email})? This cannot be undone.`)) return;
+    try {
+      await api.delete(`/admin/users/${u.id}`);
+      toast.success(`Deleted ${u.name}.`);
+      load();
+    } catch (err: any) {
+      toast.error(err.response?.data?.error || 'Could not delete account.');
+    }
+  };
+
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!resetTarget) return;
@@ -173,8 +184,13 @@ export const AdminUsersPage: React.FC = () => {
                           Reset password
                         </button>
                         {u.is_active && !isSelf && (
-                          <button className="btn btn-small btn-danger" onClick={() => handleDeactivate(u)}>
+                          <button className="btn btn-small" onClick={() => handleDeactivate(u)}>
                             Deactivate
+                          </button>
+                        )}
+                        {!isSelf && (
+                          <button className="btn btn-small btn-danger" onClick={() => handleDelete(u)}>
+                            Delete
                           </button>
                         )}
                       </div>

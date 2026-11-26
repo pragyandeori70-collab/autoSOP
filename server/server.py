@@ -39,7 +39,7 @@ def init_database():
     if cur.fetchone()[0] == 0:
         # Seed users
         users = [
-            ("u_admin", "Prof. Dhruba K. Bhattacharyya", "dhruba@tezu.ernet.in", hash_pw("admin123"), "Administrator", 1),
+            ("u_admin", "Administrator", "admin@workflow.com", hash_pw("admin123"), "Administrator", 1),
             ("u_rev", "Abhijit Sinha (CSM25051)", "abhijit@tezu.ernet.in", hash_pw("rev123"), "Reviewer / Approver", 1),
             ("u_user1", "Meenakshi Bordoloi (CSM25036)", "meenakshi@tezu.ernet.in", hash_pw("user123"), "General User", 1),
             ("u_user2", "Pragyan Deori (CSM25037)", "pragyan@tezu.ernet.in", hash_pw("user123"), "General User", 1),

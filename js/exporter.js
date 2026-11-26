@@ -18,7 +18,7 @@ export class WorkflowExporter {
         department: "Department of Computer Science and Engineering",
         course: "CSMC502 - Software Engineering Lab",
         authors: ["Abhijit Sinha (CSM25051)", "Meenakshi Bordoloi (CSM25036)", "Pragyan Deori (CSM25037)"],
-        supervisor: "Prof. Dhruba K. Bhattacharyya"
+        supervisor: "Administrator"
       },
       workflow_id: workflow.id,
       version: workflow.version,
@@ -115,7 +115,6 @@ export class WorkflowExporter {
     <div><strong>Specification Version:</strong> ${workflow.version || 'v1.0'}</div>
     <div><strong>Verification Date:</strong> ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}</div>
     <div><strong>Project Team:</strong> Abhijit Sinha (CSM25051), Meenakshi Bordoloi (CSM25036), Pragyan Deori (CSM25037)</div>
-    <div><strong>Faculty Advisor:</strong> Prof. Dhruba K. Bhattacharyya</div>
   </div>
 
   <h2>1. Original Standard Operating Procedure (SOP)</h2>

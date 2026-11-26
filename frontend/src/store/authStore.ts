@@ -10,6 +10,7 @@ interface AuthState {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (token: string, refresh: string, user: User) => void;
+  updateUser: (user: User) => void;
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
 }
@@ -39,6 +40,11 @@ export const useAuthStore = create<AuthState>((set) => ({
     localStorage.setItem('sop_refresh_token', refresh);
     localStorage.setItem('sop_user', JSON.stringify(user));
     set({ user, isAuthenticated: true });
+  },
+
+  updateUser: (user) => {
+    localStorage.setItem('sop_user', JSON.stringify(user));
+    set({ user });
   },
 
   logout: async () => {
